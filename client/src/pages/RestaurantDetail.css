@@ -1,0 +1,103 @@
+.restaurant-detail {
+  min-height: 100vh;
+}
+
+.restaurant-header {
+  background: white;
+  margin-bottom: 32px;
+}
+
+.restaurant-cover {
+  height: 300px;
+  overflow: hidden;
+}
+
+.restaurant-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.restaurant-header-info {
+  padding: 24px 20px;
+}
+
+.restaurant-header-info h1 {
+  font-size: 2rem;
+  margin-bottom: 12px;
+}
+
+.restaurant-meta-detail {
+  display: flex;
+  gap: 12px;
+  color: #666;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.restaurant-description {
+  color: #444;
+  line-height: 1.6;
+  margin-bottom: 12px;
+  max-width: 800px;
+}
+
+.restaurant-address {
+  color: #666;
+  font-size: 0.95rem;
+}
+
+.menu-section {
+  padding-bottom: 60px;
+}
+
+.menu-section h2 {
+  margin-bottom: 24px;
+  font-size: 1.5rem;
+}
+
+.category-tabs {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+}
+
+.category-tab {
+  padding: 8px 20px;
+  border: 1px solid #ddd;
+  background: white;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.3s;
+}
+
+.category-tab:hover,
+.category-tab.active {
+  background: #ff6b6b;
+  color: white;
+  border-color: #ff6b6b;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.no-items {
+  text-align: center;
+  color: #666;
+  padding: 40px;
+}
+
+@media (max-width: 768px) {
+  .restaurant-cover {
+    height: 200px;
+  }
+  
+  .restaurant-header-info h1 {
+    font-size: 1.5rem;
+  }
+}

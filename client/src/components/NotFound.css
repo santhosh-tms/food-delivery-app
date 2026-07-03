@@ -1,0 +1,55 @@
+.not-found {
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.not-found-content {
+  max-width: 500px;
+}
+
+.not-found-icon {
+  font-size: 5rem;
+  margin-bottom: 20px;
+  animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+
+.not-found h1 {
+  font-size: 6rem;
+  color: #ff6b6b;
+  margin-bottom: 8px;
+  line-height: 1;
+}
+
+.not-found h2 {
+  font-size: 1.5rem;
+  margin-bottom: 12px;
+}
+
+.not-found p {
+  color: #666;
+  margin-bottom: 32px;
+}
+
+.home-btn {
+  display: inline-block;
+  background: #ff6b6b;
+  color: white;
+  padding: 14px 32px;
+  border-radius: 25px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: background 0.3s;
+}
+
+.home-btn:hover {
+  background: #fa5252;
+}
