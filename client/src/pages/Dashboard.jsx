@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import LoadingSpinner from '../components/LoadingSpinner';
-import { toast } from 'react-toastify';
 import './Dashboard.css';
 
 const Dashboard = () => {
   const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
+  const isOwner = user?.role === 'restaurant_owner';
+
   const [restaurants, setRestaurants] = useState([]);
   const [foodItems, setFoodItems] = useState([]);
   const [orders, setOrders] = useState([]);
@@ -15,7 +17,8 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
-  
+  const [allUsers, setAllUsers] = useState([]); // For admin only
+
   const [restaurantForm, setRestaurantForm] = useState({
     name: '',
     description: '',
@@ -44,6 +47,7 @@ const Dashboard = () => {
     preparationTime: ''
   });
 
+  // Fetch data based on role
   useEffect(() => {
     fetchDashboardData();
   }, []);
@@ -51,34 +55,32 @@ const Dashboard = () => {
   const fetchDashboardData = async () => {
     try {
       setLoading(true);
-      // Fetch user's restaurants
-      const resRestaurants = await api.get('/restaurants?limit=100');
-      const myRestaurants = resRestaurants.data.restaurants.filter(
-        r => r.owner?._id === user?.id || r.owner === user?.id
-      );
-      setRestaurants(myRestaurants);
 
-      // Fetch food items for all restaurants
-      const allFoodItems = [];
-      for (const restaurant of myRestaurants) {
-        try {
-          const resFood = await api.get(`/food-items?restaurant=${restaurant._id}&limit=100`);
-          allFoodItems.push(...resFood.data.foodItems);
-        } catch (e) {}
+      if (isAdmin) {
+        // ADMIN: Fetch ALL data
+        const [resRestaurants, resFoodItems, resOrders] = await Promise.all([
+          api.get('/restaurants?limit=100'),
+          api.get('/food-items?limit=100'),
+          api.get('/orders') // Admin sees all orders
+        ]);
+        setRestaurants(resRestaurants.data.restaurants);
+        setFoodItems(resFoodItems.data.foodItems);
+        setOrders(resOrders.data.orders || []);
+      } 
+      else if (isOwner) {
+        // RESTAURANT OWNER: Fetch ONLY their data
+        const [resRestaurants, resFoodItems, resOrders] = await Promise.all([
+          api.get('/restaurants/my-restaurants'),
+          api.get('/food-items/my-items'),
+          api.get('/orders/my-restaurant-orders')
+        ]);
+        setRestaurants(resRestaurants.data.restaurants);
+        setFoodItems(resFoodItems.data.foodItems);
+        setOrders(resOrders.data.orders || []);
       }
-      setFoodItems(allFoodItems);
-
-      // Fetch orders for all restaurants
-      const allOrders = [];
-      for (const restaurant of myRestaurants) {
-        try {
-          const resOrders = await api.get(`/orders/restaurant/${restaurant._id}`);
-          allOrders.push(...resOrders.data.orders);
-        } catch (e) {}
-      }
-      setOrders(allOrders.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)));
     } catch (error) {
-      console.error('Error:', error);
+      console.error('Error fetching dashboard:', error);
+      toast.error('Failed to load dashboard data');
     } finally {
       setLoading(false);
     }
@@ -99,6 +101,7 @@ const Dashboard = () => {
       };
 
       if (editingItem) {
+        // Check ownership before update
         await api.put(`/restaurants/${editingItem._id}`, data);
         toast.success('Restaurant updated!');
       } else {
@@ -118,6 +121,15 @@ const Dashboard = () => {
   const handleFoodSubmit = async (e) => {
     e.preventDefault();
     try {
+      // Owners can only add food to THEIR restaurants
+      if (isOwner && !isAdmin) {
+        const restaurant = restaurants.find(r => r._id === foodForm.restaurant);
+        if (!restaurant) {
+          toast.error('You can only add items to your own restaurants');
+          return;
+        }
+      }
+
       const data = {
         ...foodForm,
         price: parseFloat(foodForm.price),
@@ -186,7 +198,7 @@ const Dashboard = () => {
       toast.success('Deleted successfully');
       fetchDashboardData();
     } catch (error) {
-      toast.error('Delete failed');
+      toast.error('Delete failed - you may not have permission');
     }
   };
 
@@ -231,7 +243,7 @@ const Dashboard = () => {
       toast.success('Status updated');
       fetchDashboardData();
     } catch (error) {
-      toast.error('Update failed');
+      toast.error('Update failed - you may not have permission');
     }
   };
 
@@ -241,13 +253,29 @@ const Dashboard = () => {
     return allStatuses.slice(currentIndex);
   };
 
+  const getStatusColor = (status) => {
+    const colors = {
+      pending: '#ffa502',
+      confirmed: '#3498db',
+      preparing: '#9b59b6',
+      ready_for_pickup: '#e67e22',
+      out_for_delivery: '#1abc9c',
+      delivered: '#2ecc71',
+      cancelled: '#e74c3c'
+    };
+    return colors[status] || '#666';
+  };
+
   if (loading) return <LoadingSpinner />;
 
   return (
     <div className="dashboard-page">
       <div className="container">
         <div className="dashboard-header">
-          <h1>Restaurant Dashboard</h1>
+          <h1>
+            {isAdmin ? 'Admin Dashboard' : 'Restaurant Dashboard'}
+            <span className="role-badge">{user?.role?.replace('_', ' ')}</span>
+          </h1>
           <button 
             className="add-btn"
             onClick={() => { setShowForm(true); setEditingItem(null); resetForms(); }}
@@ -262,20 +290,30 @@ const Dashboard = () => {
             className={activeTab === 'restaurants' ? 'active' : ''}
             onClick={() => setActiveTab('restaurants')}
           >
-            My Restaurants ({restaurants.length})
+            {isAdmin ? 'All Restaurants' : 'My Restaurants'} ({restaurants.length})
           </button>
           <button 
             className={activeTab === 'menu' ? 'active' : ''}
             onClick={() => setActiveTab('menu')}
           >
-            Menu Items ({foodItems.length})
+            {isAdmin ? 'All Menu Items' : 'My Menu'} ({foodItems.length})
           </button>
           <button 
             className={activeTab === 'orders' ? 'active' : ''}
             onClick={() => setActiveTab('orders')}
           >
-            Orders ({orders.length})
+            {isAdmin ? 'All Orders' : 'My Orders'} ({orders.length})
           </button>
+        </div>
+
+        {/* Info Banner */}
+        <div className="info-banner">
+          {isOwner && !isAdmin && (
+            <p>🔒 You can only manage your own restaurants and food items</p>
+          )}
+          {isAdmin && (
+            <p>👑 Admin Mode: Full access to all restaurants, food items, and orders</p>
+          )}
         </div>
 
         {/* Form Modal */}
@@ -376,8 +414,9 @@ const Dashboard = () => {
                       <label>Restaurant *</label>
                       <select value={foodForm.restaurant} onChange={(e) => setFoodForm({...foodForm, restaurant: e.target.value})} required>
                         <option value="">Select Restaurant</option>
+                        {/* Owners only see their restaurants, Admin sees all */}
                         {restaurants.map(r => (
-                          <option key={r._id} value={r._id}>{r.name}</option>
+                          <option key={r._id} value={r._id}>{r.name} {isAdmin ? `(Owner: ${r.owner?.name || 'Unknown'})` : ''}</option>
                         ))}
                       </select>
                     </div>
@@ -424,7 +463,7 @@ const Dashboard = () => {
           <div className="dashboard-grid">
             {restaurants.length === 0 ? (
               <div className="empty-state">
-                <p>No restaurants yet. Create your first restaurant!</p>
+                <p>{isAdmin ? 'No restaurants in system.' : 'You have no restaurants yet. Create your first restaurant!'}</p>
               </div>
             ) : (
               restaurants.map(restaurant => (
@@ -434,6 +473,7 @@ const Dashboard = () => {
                   </div>
                   <div className="card-content">
                     <h3>{restaurant.name}</h3>
+                    {isAdmin && <p className="owner-info">👤 Owner: {restaurant.owner?.name || 'Unknown'}</p>}
                     <p className="cuisine">{restaurant.cuisine?.join(', ')}</p>
                     <p className="meta">⭐ {restaurant.rating?.toFixed(1)} | {restaurant.isOpen ? '🟢 Open' : '🔴 Closed'}</p>
                     <div className="card-actions">
@@ -452,7 +492,7 @@ const Dashboard = () => {
           <div className="dashboard-table-container">
             {foodItems.length === 0 ? (
               <div className="empty-state">
-                <p>No food items yet. Add your first menu item!</p>
+                <p>{isAdmin ? 'No food items in system.' : 'You have no menu items yet. Add your first item!'}</p>
               </div>
             ) : (
               <table className="dashboard-table">
@@ -475,7 +515,7 @@ const Dashboard = () => {
                           <span>{item.name}</span>
                         </div>
                       </td>
-                      <td>{item.restaurant?.name || restaurants.find(r => r._id === item.restaurant)?.name}</td>
+                      <td>{item.restaurant?.name || restaurants.find(r => r._id === item.restaurant)?.name || 'Unknown'}</td>
                       <td>{item.category?.replace('_', ' ')}</td>
                       <td>${item.price?.toFixed(2)}</td>
                       <td>
@@ -505,13 +545,14 @@ const Dashboard = () => {
           <div className="orders-table-container">
             {orders.length === 0 ? (
               <div className="empty-state">
-                <p>No orders yet.</p>
+                <p>{isAdmin ? 'No orders in system.' : 'No orders for your restaurants yet.'}</p>
               </div>
             ) : (
               <table className="dashboard-table orders-table">
                 <thead>
                   <tr>
                     <th>Order ID</th>
+                    {isAdmin && <th>Restaurant</th>}
                     <th>Customer</th>
                     <th>Items</th>
                     <th>Total</th>
@@ -524,6 +565,7 @@ const Dashboard = () => {
                   {orders.map(order => (
                     <tr key={order._id}>
                       <td>#{order._id.slice(-8).toUpperCase()}</td>
+                      {isAdmin && <td>{order.restaurant?.name}</td>}
                       <td>{order.user?.name}</td>
                       <td>{order.items.length} items</td>
                       <td>${order.totalAmount?.toFixed(2)}</td>
@@ -562,19 +604,6 @@ const Dashboard = () => {
       </div>
     </div>
   );
-};
-
-const getStatusColor = (status) => {
-  const colors = {
-    pending: '#ffa502',
-    confirmed: '#3498db',
-    preparing: '#9b59b6',
-    ready_for_pickup: '#e67e22',
-    out_for_delivery: '#1abc9c',
-    delivered: '#2ecc71',
-    cancelled: '#e74c3c'
-  };
-  return colors[status] || '#666';
 };
 
 export default Dashboard;

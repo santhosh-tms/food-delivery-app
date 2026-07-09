@@ -83,3 +83,39 @@
   height: 18px;
   cursor: pointer;
 }
+
+/* Role badge */
+.role-badge {
+  display: inline-block;
+  margin-left: 12px;
+  padding: 4px 12px;
+  background: #ff6b6b;
+  color: white;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  vertical-align: middle;
+}
+
+/* Info banner */
+.info-banner {
+  background: #e7f3ff;
+  border-left: 4px solid #3498db;
+  padding: 12px 20px;
+  margin-bottom: 24px;
+  border-radius: 8px;
+}
+
+.info-banner p {
+  margin: 0;
+  color: #2c5282;
+  font-size: 0.95rem;
+}
+
+/* Owner info in cards */
+.owner-info {
+  font-size: 0.85rem;
+  color: #666;
+  margin: 4px 0;
+}
