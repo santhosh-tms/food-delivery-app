@@ -61,19 +61,38 @@ exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
+    console.log("Login attempt:", email);
+
     const user = await User.findOne({ email }).select('+password');
+
     if (!user) {
-      return res.status(401).json({ success: false, message: 'Invalid credentials' });
+      console.log("User not found");
+      return res.status(401).json({
+        success: false,
+        message: "Invalid credentials"
+      });
     }
 
+    console.log("User found:", user.email);
+
     const isMatch = await user.comparePassword(password);
+
+    console.log("Password Match:", isMatch);
+
     if (!isMatch) {
-      return res.status(401).json({ success: false, message: 'Invalid credentials' });
+      return res.status(401).json({
+        success: false,
+        message: "Invalid credentials"
+      });
     }
+
+    const token = generateToken(user._id);
+
+    console.log("Login successful");
 
     res.json({
       success: true,
-      token: generateToken(user._id),
+      token,
       user: {
         id: user._id,
         name: user.name,
@@ -81,23 +100,13 @@ exports.login = async (req, res) => {
         role: user.role
       }
     });
-  } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
-  }
-};
 
-// @desc    Get current user
-// @route   GET /api/auth/me
-// @access  Private
-exports.getMe = async (req, res) => {
-  try {
-    const user = await User.findById(req.user.id);
-    res.json({
-      success: true,
-      user
-    });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.log("LOGIN ERROR:", error);
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
   }
 };
 
