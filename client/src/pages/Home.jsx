@@ -25,7 +25,9 @@ const Home = () => {
       if (selectedCuisine && selectedCuisine !== 'All') url += `&cuisine=${selectedCuisine}`;
       
       const res = await api.get(url);
+      console.log("Restaurant API Response:", res.data);
       setRestaurants(res.data.restaurants);
+      console.log("Restaurants:", res.data.restaurants);
     } catch (error) {
       console.error('Error fetching restaurants:', error);
     } finally {
