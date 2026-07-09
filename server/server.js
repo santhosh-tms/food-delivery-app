@@ -3,6 +3,7 @@ const cors = require('cors');
 const dotenv = require('dotenv');
 const morgan = require('morgan');
 const path = require('path');
+const adminRoutes = require('./routes/adminRoutes');
 
 // Load env vars
 dotenv.config({ path: './server/.env' });
@@ -45,6 +46,7 @@ app.use('/api/food-items', foodItemRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/reviews', reviewRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {
@@ -56,10 +58,10 @@ app.use(errorHandler);
 
 // Serve static assets in production
 if (process.env.NODE_ENV === 'production') {
-  app.use(express.static(path.join(__dirname, '../client/build')));
-  app.get('*', (req, res) => {
-    res.sendFile(path.resolve(__dirname, '../client/build', 'index.html'));
-  });
+  // app.use(express.static(path.join(__dirname, '../client/build')));
+  // app.get('*', (req, res) => {
+  //   res.sendFile(path.resolve(__dirname, '../client/build', 'index.html'));
+  // });
 }
 
 const PORT = process.env.PORT || 5000;

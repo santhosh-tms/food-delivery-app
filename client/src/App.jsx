@@ -22,6 +22,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Profile from './pages/Profile';
 import Dashboard from './pages/Dashboard';
+import AdminUsers from './pages/AdminUsers';
 
 import './App.css';
 
@@ -72,6 +73,12 @@ function App() {
                     <Dashboard />
                   </ProtectedRoute>
                 } />
+
+                <Route path="/admin/users" element={
+  <ProtectedRoute roles={['admin']}>
+    <AdminUsers />
+  </ProtectedRoute>
+} />
 
                 {/* 404 Route */}
                 <Route path="*" element={<NotFound />} />

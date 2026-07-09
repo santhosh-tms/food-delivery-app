@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { toast } from 'react-toastify';
 import './Auth.css';
 
 const Register = () => {
@@ -45,6 +46,7 @@ const Register = () => {
     });
 
     if (result.success) {
+      toast.success(`Account created! You are registered as ${formData.role.replace('_', ' ')}`);
       navigate('/');
     }
     setLoading(false);
@@ -60,16 +62,16 @@ const Register = () => {
           </div>
           <div className="auth-features">
             <div className="feature">
-              <span>🎉</span>
-              <p>Exclusive Offers</p>
+              <span>🍽️</span>
+              <p>Order from 1000+ restaurants</p>
             </div>
             <div className="feature">
-              <span>📱</span>
-              <p>Easy Ordering</p>
+              <span>⚡</span>
+              <p>Fast delivery to your door</p>
             </div>
             <div className="feature">
               <span>🔒</span>
-              <p>Secure Payments</p>
+              <p>Secure payments</p>
             </div>
           </div>
         </div>
@@ -77,13 +79,13 @@ const Register = () => {
         <div className="auth-right">
           <div className="auth-form-container">
             <h2>Create Account</h2>
-            <p className="auth-subtitle">Start your food journey today</p>
+            <p className="auth-subtitle">Use any email - Gmail, Yahoo, Outlook, etc.</p>
 
             {error && <div className="auth-error">{error}</div>}
 
             <form onSubmit={handleSubmit} className="auth-form">
               <div className="form-group">
-                <label>Full Name</label>
+                <label>Full Name *</label>
                 <input
                   type="text"
                   name="name"
@@ -95,19 +97,20 @@ const Register = () => {
               </div>
 
               <div className="form-group">
-                <label>Email Address</label>
+                <label>Email Address *</label>
                 <input
                   type="email"
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
-                  placeholder="you@example.com"
+                  placeholder="yourname@gmail.com"
                   required
                 />
+                <small className="input-hint">Any email works: Gmail, Yahoo, Outlook, etc.</small>
               </div>
 
               <div className="form-group">
-                <label>Phone Number</label>
+                <label>Phone Number *</label>
                 <input
                   type="tel"
                   name="phone"
@@ -118,9 +121,24 @@ const Register = () => {
                 />
               </div>
 
+              <div className="form-group">
+                <label>I want to *</label>
+                <select 
+                  name="role" 
+                  value={formData.role} 
+                  onChange={handleChange}
+                  className="role-select"
+                >
+                  <option value="customer">Order Food (Customer)</option>
+                  <option value="restaurant_owner">Sell Food (Restaurant Owner)</option>
+                  <option value="delivery_partner">Deliver Food (Delivery Partner)</option>
+                </select>
+                <small className="input-hint">Choose what you want to do. This can be changed by admin later.</small>
+              </div>
+
               <div className="form-row">
                 <div className="form-group">
-                  <label>Password</label>
+                  <label>Password *</label>
                   <input
                     type="password"
                     name="password"
@@ -131,7 +149,7 @@ const Register = () => {
                   />
                 </div>
                 <div className="form-group">
-                  <label>Confirm Password</label>
+                  <label>Confirm Password *</label>
                   <input
                     type="password"
                     name="confirmPassword"
@@ -141,15 +159,6 @@ const Register = () => {
                     required
                   />
                 </div>
-              </div>
-
-              <div className="form-group">
-                <label>Account Type</label>
-                <select name="role" value={formData.role} onChange={handleChange}>
-                  <option value="customer">Customer</option>
-                  <option value="restaurant_owner">Restaurant Owner</option>
-                  <option value="delivery_partner">Delivery Partner</option>
-                </select>
               </div>
 
               <button type="submit" className="auth-btn" disabled={loading}>

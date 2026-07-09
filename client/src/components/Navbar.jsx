@@ -42,6 +42,9 @@ const Navbar = () => {
                   {user?.role === 'restaurant_owner' && (
                     <Link to="/dashboard">Dashboard</Link>
                   )}
+                  {user?.role === 'admin' && (
+  <Link to="/admin/users">👑 Manage Users</Link>
+)}
                   <button onClick={handleLogout} className="logout-btn">Logout</button>
                 </div>
               </div>

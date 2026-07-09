@@ -14,17 +14,29 @@ exports.register = async (req, res) => {
   try {
     const { name, email, password, phone, role } = req.body;
 
+    // Validate email format (any real email including Gmail)
+    const emailRegex = /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/;
+    if (!emailRegex.test(email)) {
+      return res.status(400).json({ success: false, message: 'Please provide a valid email' });
+    }
+
+    // Check if user already exists
     const userExists = await User.findOne({ email });
     if (userExists) {
       return res.status(400).json({ success: false, message: 'User already exists' });
     }
+
+    // Validate role - only allow customer, restaurant_owner, delivery_partner
+    // Admin CANNOT be registered through normal signup
+    const validRoles = ['customer', 'restaurant_owner', 'delivery_partner'];
+    const userRole = validRoles.includes(role) ? role : 'customer';
 
     const user = await User.create({
       name,
       email,
       password,
       phone,
-      role: role || 'customer'
+      role: userRole
     });
 
     res.status(201).json({
@@ -95,11 +107,16 @@ exports.getMe = async (req, res) => {
 exports.updateProfile = async (req, res) => {
   try {
     const { name, phone, address } = req.body;
+    
+    // Prevent role change through profile update
+    const updateData = { name, phone, address };
+    
     const user = await User.findByIdAndUpdate(
       req.user.id,
-      { name, phone, address },
+      updateData,
       { new: true, runValidators: true }
     );
+    
     res.json({
       success: true,
       user
