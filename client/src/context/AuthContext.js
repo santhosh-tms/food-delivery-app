@@ -29,17 +29,25 @@ export const AuthProvider = ({ children }) => {
   };
 
   const login = async (email, password) => {
-    try {
-      const res = await api.post('/auth/login', { email, password });
-      localStorage.setItem('token', res.data.token);
-      setUser(res.data.user);
-      toast.success('Login successful!');
-      return { success: true };
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'Login failed');
-      return { success: false, error: error.response?.data?.message };
-    }
-  };
+  try {
+    const res = await api.post('/auth/login', { email, password });
+
+    console.log("✅ LOGIN RESPONSE:", res.data);
+
+    localStorage.setItem('token', res.data.token);
+    setUser(res.data.user);
+
+    toast.success('Login successful!');
+    return { success: true };
+  } catch (error) {
+    console.log("❌ LOGIN ERROR:", error);
+    console.log("❌ RESPONSE:", error.response);
+    console.log("❌ RESPONSE DATA:", error.response?.data);
+
+    toast.error(error.response?.data?.message || 'Login failed');
+    return { success: false };
+  }
+};
 
   const register = async (userData) => {
     try {
