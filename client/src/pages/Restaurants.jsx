@@ -7,15 +7,30 @@ import './Restaurants.css';
 const Restaurants = () => {
   const [restaurants, setRestaurants] = useState([]);
   const [loading, setLoading] = useState(true);
+
   const [filters, setFilters] = useState({
     search: '',
     cuisine: '',
     sort: '',
     page: 1
   });
+
   const [pagination, setPagination] = useState({});
 
-  const cuisines = ['Italian', 'Chinese', 'Indian', 'Mexican', 'Japanese', 'American', 'Thai', 'Mediterranean', 'Korean'];
+  const cuisines = [
+    'Italian',
+    'Chinese',
+    'Indian',
+    'Mexican',
+    'Japanese',
+    'American',
+    'Thai',
+    'Mediterranean',
+    'Korean',
+    'Pizza',
+    'Burger',
+    'Biryani'
+  ];
 
   useEffect(() => {
     fetchRestaurants();
@@ -24,96 +39,285 @@ const Restaurants = () => {
   const fetchRestaurants = async () => {
     try {
       setLoading(true);
+
       let url = `/restaurants?page=${filters.page}&limit=12`;
-      if (filters.search) url += `&search=${filters.search}`;
-      if (filters.cuisine) url += `&cuisine=${filters.cuisine}`;
-      if (filters.sort) url += `&sort=${filters.sort}`;
+
+      if (filters.search) {
+        url += `&search=${encodeURIComponent(filters.search)}`;
+      }
+
+      if (filters.cuisine) {
+        url += `&cuisine=${encodeURIComponent(filters.cuisine)}`;
+      }
+
+      if (filters.sort) {
+        url += `&sort=${filters.sort}`;
+      }
 
       const res = await api.get(url);
-      setRestaurants(res.data.restaurants);
+
+      console.log('Restaurants:', res.data);
+
+      setRestaurants(res.data.restaurants || []);
+
       setPagination({
-        currentPage: res.data.currentPage,
-        totalPages: res.data.totalPages
+        currentPage: res.data.currentPage || 1,
+        totalPages: res.data.totalPages || 1
       });
+
     } catch (error) {
-      console.error('Error:', error);
+      console.error('Error fetching restaurants:', error);
+      setRestaurants([]);
     } finally {
       setLoading(false);
     }
   };
 
+  const clearFilters = () => {
+    setFilters({
+      search: '',
+      cuisine: '',
+      sort: '',
+      page: 1
+    });
+  };
+
   return (
     <div className="restaurants-page">
+
+      {/* ================= HEADER ================= */}
+
+      <section className="restaurants-header">
+        <div className="container">
+
+          <span className="section-label">
+            FOODIEEXPRESS
+          </span>
+
+          <h1>Discover great restaurants</h1>
+
+          <p>
+            Explore delicious food from the best restaurants
+            around you.
+          </p>
+
+        </div>
+      </section>
+
+
+      {/* ================= FILTERS ================= */}
+
       <div className="container">
-        <h1>All Restaurants</h1>
-        
-        {/* Filters */}
-        <div className="filters-bar">
-          <input
-            type="text"
-            placeholder="Search restaurants..."
-            value={filters.search}
-            onChange={(e) => setFilters({...filters, search: e.target.value, page: 1})}
-            className="search-input"
-          />
-          
-          <select
-            value={filters.cuisine}
-            onChange={(e) => setFilters({...filters, cuisine: e.target.value, page: 1})}
-            className="filter-select"
-          >
-            <option value="">All Cuisines</option>
-            {cuisines.map(c => <option key={c} value={c}>{c}</option>)}
-          </select>
-          
-          <select
-            value={filters.sort}
-            onChange={(e) => setFilters({...filters, sort: e.target.value})}
-            className="filter-select"
-          >
-            <option value="">Sort By</option>
-            <option value="rating">Highest Rated</option>
-            <option value="deliveryTime">Fastest Delivery</option>
-            <option value="name">Name A-Z</option>
-          </select>
+
+        <section className="filters-section">
+
+          <div className="search-wrapper">
+            <span>🔍</span>
+
+            <input
+              type="text"
+              placeholder="Search restaurants, cuisines..."
+              value={filters.search}
+              onChange={(e) =>
+                setFilters({
+                  ...filters,
+                  search: e.target.value,
+                  page: 1
+                })
+              }
+            />
+          </div>
+
+          <div className="filter-controls">
+
+            <select
+              value={filters.cuisine}
+              onChange={(e) =>
+                setFilters({
+                  ...filters,
+                  cuisine: e.target.value,
+                  page: 1
+                })
+              }
+            >
+              <option value="">🍽️ All Cuisines</option>
+
+              {cuisines.map((cuisine) => (
+                <option
+                  key={cuisine}
+                  value={cuisine}
+                >
+                  {cuisine}
+                </option>
+              ))}
+            </select>
+
+
+            <select
+              value={filters.sort}
+              onChange={(e) =>
+                setFilters({
+                  ...filters,
+                  sort: e.target.value,
+                  page: 1
+                })
+              }
+            >
+              <option value="">↕ Sort By</option>
+              <option value="rating">⭐ Highest Rated</option>
+              <option value="deliveryTime">⚡ Fastest Delivery</option>
+              <option value="name">🔤 Name A-Z</option>
+            </select>
+
+            {(filters.search ||
+              filters.cuisine ||
+              filters.sort) && (
+
+              <button
+                className="clear-btn"
+                onClick={clearFilters}
+              >
+                Clear
+              </button>
+
+            )}
+
+          </div>
+
+        </section>
+
+
+        {/* ================= ACTIVE FILTER ================= */}
+
+        <div className="results-header">
+
+          <div>
+            <h2>
+              {filters.cuisine
+                ? `${filters.cuisine} Restaurants`
+                : 'Restaurants near you'}
+            </h2>
+
+            {!loading && (
+              <p>
+                {restaurants.length} restaurants available
+              </p>
+            )}
+          </div>
+
+          <span className="result-badge">
+            {pagination.totalPages > 0
+              ? `Page ${pagination.currentPage} of ${pagination.totalPages}`
+              : 'No results'}
+          </span>
+
         </div>
 
-        {/* Results */}
+
+        {/* ================= RESTAURANTS ================= */}
+
         {loading ? (
-          <LoadingSpinner />
+
+          <div className="loading-container">
+            <LoadingSpinner />
+          </div>
+
         ) : (
+
           <>
-            <div className="restaurants-grid">
-              {restaurants.map(restaurant => (
-                <RestaurantCard key={restaurant._id} restaurant={restaurant} />
-              ))}
-            </div>
-            
-            {restaurants.length === 0 && (
-              <p className="no-results">No restaurants found matching your criteria</p>
+
+            {restaurants.length > 0 ? (
+
+              <div className="restaurants-grid">
+
+                {restaurants.map((restaurant) => (
+                  <RestaurantCard
+                    key={restaurant._id}
+                    restaurant={restaurant}
+                  />
+                ))}
+
+              </div>
+
+            ) : (
+
+              <div className="no-results">
+
+                <div className="no-results-icon">
+                  🍽️
+                </div>
+
+                <h2>
+                  No restaurants found
+                </h2>
+
+                <p>
+                  We couldn't find restaurants matching
+                  your search.
+                </p>
+
+                <button
+                  onClick={clearFilters}
+                >
+                  Show All Restaurants
+                </button>
+
+              </div>
+
             )}
 
-            {/* Pagination */}
+
+            {/* ================= PAGINATION ================= */}
+
             {pagination.totalPages > 1 && (
+
               <div className="pagination">
+
                 <button
                   disabled={pagination.currentPage === 1}
-                  onClick={() => setFilters({...filters, page: filters.page - 1})}
+                  onClick={() =>
+                    setFilters({
+                      ...filters,
+                      page: filters.page - 1
+                    })
+                  }
                 >
-                  Previous
+                  ← Previous
                 </button>
-                <span>Page {pagination.currentPage} of {pagination.totalPages}</span>
+
+                <div className="page-number">
+                  {pagination.currentPage}
+                </div>
+
+                <span>
+                  of {pagination.totalPages}
+                </span>
+
                 <button
-                  disabled={pagination.currentPage === pagination.totalPages}
-                  onClick={() => setFilters({...filters, page: filters.page + 1})}
+                  disabled={
+                    pagination.currentPage ===
+                    pagination.totalPages
+                  }
+                  onClick={() =>
+                    setFilters({
+                      ...filters,
+                      page: filters.page + 1
+                    })
+                  }
                 >
-                  Next
+                  Next →
                 </button>
+
               </div>
+
             )}
+
           </>
+
         )}
+
       </div>
+
     </div>
   );
 };
