@@ -110,16 +110,37 @@ const Register = () => {
               </div>
 
               <div className="form-group">
-                <label>Phone Number *</label>
-                <input
-                  type="tel"
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  placeholder="+1 (555) 123-4567"
-                  required
-                />
-              </div>
+  <label>Phone Number</label>
+
+  <div className="phone-input-group">
+    <select
+      name="countryCode"
+      value={formData.countryCode}
+      onChange={handleChange}
+      className="country-code"
+    >
+      <option value="+91">🇮🇳 +91</option>
+      <option value="+1">🇺🇸 +1</option>
+      <option value="+44">🇬🇧 +44</option>
+      <option value="+61">🇦🇺 +61</option>
+      <option value="+81">🇯🇵 +81</option>
+      <option value="+86">🇨🇳 +86</option>
+      <option value="+971">🇦🇪 +971</option>
+      <option value="+65">🇸🇬 +65</option>
+      <option value="+94">🇱🇰 +94</option>
+    </select>
+
+    <input
+      type="tel"
+      name="phone"
+      value={formData.phone}
+      onChange={handleChange}
+      placeholder="9876543210"
+      maxLength="15"
+      required
+    />
+  </div>
+</div>
 
               <div className="form-group">
                 <label>I want to *</label>
