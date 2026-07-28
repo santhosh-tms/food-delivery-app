@@ -177,3 +177,36 @@
     grid-template-columns: 1fr;
   }
 }
+
+.phone-input {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: white;
+  overflow: hidden;
+}
+
+.phone-input select {
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 12px 8px 12px 12px;
+  font-size: 14px;
+  cursor: pointer;
+  width: 100px;
+}
+
+.phone-input input {
+  flex: 1;
+  border: none;
+  outline: none;
+  padding: 12px;
+  font-size: 15px;
+  min-width: 0;
+}
+
+.phone-input:focus-within {
+  border-color: #007bff;
+}
