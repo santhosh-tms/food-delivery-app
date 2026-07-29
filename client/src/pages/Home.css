@@ -1,32 +1,8 @@
-/* =========================================================
-   HOME PAGE
-========================================================= */
-
 .home-page {
   min-height: 100vh;
-  width: 100%;
-  overflow-x: hidden;
 }
 
-
-/* =========================================================
-   COMMON CONTAINER
-========================================================= */
-
-.container {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding-left: 20px;
-  padding-right: 20px;
-  box-sizing: border-box;
-}
-
-
-/* =========================================================
-   HERO
-========================================================= */
-
+/* Hero Section */
 .hero {
   background: linear-gradient(135deg, #ff6b6b 0%, #ffa502 100%);
   padding: 80px 20px;
@@ -34,117 +10,70 @@
   color: white;
 }
 
-.hero-content {
-  width: 100%;
-  max-width: 800px;
-  margin: 0 auto;
-}
-
 .hero-content h1 {
   font-size: 3rem;
-  margin: 0 0 16px;
-  line-height: 1.2;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-bottom: 16px;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 
 .hero-content p {
   font-size: 1.2rem;
-  margin: 0 0 32px;
+  margin-bottom: 32px;
   opacity: 0.95;
 }
 
-
-/* =========================================================
-   SEARCH BAR
-========================================================= */
-
 .search-bar {
-  width: 100%;
   max-width: 600px;
   margin: 0 auto;
-
   display: flex;
-
   background: white;
   border-radius: 50px;
   overflow: hidden;
-
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-
-  box-sizing: border-box;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
 }
 
 .search-bar input {
   flex: 1;
-  min-width: 0;
-
   border: none;
-  outline: none;
-
   padding: 16px 24px;
-
   font-size: 1rem;
+  outline: none;
 }
 
 .search-bar button {
-  flex-shrink: 0;
-
   background: #333;
   color: white;
-
   border: none;
-
   padding: 0 24px;
-
   cursor: pointer;
-
   font-size: 1.2rem;
 }
 
-
-/* =========================================================
-   CUISINE FILTER
-========================================================= */
-
+/* Cuisine Filter */
 .cuisine-filter {
-  width: 100%;
-
-  padding: 40px 0;
-
+  padding: 40px 20px;
   background: #f8f9fa;
 }
 
 .cuisine-filter h2 {
   text-align: center;
-  margin: 0 0 24px;
+  margin-bottom: 24px;
 }
 
 .cuisine-buttons {
   display: flex;
-
   justify-content: center;
-  align-items: center;
-
   flex-wrap: wrap;
-
   gap: 12px;
 }
 
 .cuisine-btn {
   padding: 10px 24px;
-
   border: 2px solid #ddd;
-
   background: white;
-
   border-radius: 25px;
-
   cursor: pointer;
-
   font-weight: 500;
-
-  white-space: nowrap;
-
   transition: all 0.3s;
 }
 
@@ -155,340 +84,95 @@
   border-color: #ff6b6b;
 }
 
-
-/* =========================================================
-   RESTAURANTS SECTION
-========================================================= */
-
+/* Restaurants Section */
 .restaurants-section {
-  width: 100%;
-
-  padding: 60px 0;
+  padding: 60px 20px;
 }
 
-
-/* =========================================================
-   SECTION HEADER
-========================================================= */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
 
 .section-header {
   display: flex;
-
   justify-content: space-between;
   align-items: center;
-
-  gap: 20px;
-
   margin-bottom: 32px;
 }
 
 .section-header h2 {
-  margin: 0;
-
   font-size: 1.8rem;
 }
 
 .view-all {
   color: #ff6b6b;
-
   text-decoration: none;
-
   font-weight: 600;
-
-  white-space: nowrap;
 }
-
-
-/* =========================================================
-   RESTAURANT GRID
-========================================================= */
 
 .restaurants-grid {
   display: grid;
-
-  width: 100%;
-
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 24px;
-
-  box-sizing: border-box;
 }
-
-
-/* =========================================================
-   NO RESULTS
-========================================================= */
 
 .no-results {
   text-align: center;
-
   color: #666;
-
   padding: 40px;
-
   grid-column: 1 / -1;
 }
 
-
-/* =========================================================
-   FEATURES
-========================================================= */
-
+/* Features Section */
 .features {
-  width: 100%;
-
-  padding: 60px 0;
-
+  padding: 60px 20px;
   background: #f8f9fa;
 }
 
 .features h2 {
   text-align: center;
-
-  margin: 0 0 40px;
-
+  margin-bottom: 40px;
   font-size: 1.8rem;
 }
 
 .features-grid {
   display: grid;
-
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 32px;
 }
 
 .feature-card {
   background: white;
-
   padding: 32px;
-
   border-radius: 16px;
-
   text-align: center;
-
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
 }
 
 .feature-icon {
   font-size: 3rem;
-
   margin-bottom: 16px;
 }
 
 .feature-card h3 {
-  margin: 0 0 8px;
-
+  margin-bottom: 8px;
   font-size: 1.2rem;
 }
 
 .feature-card p {
   color: #666;
-
   font-size: 0.95rem;
-
-  margin: 0;
 }
 
-
-/* =========================================================
-   LARGE TABLET
-========================================================= */
-
-@media (max-width: 1100px) {
-
-  .restaurants-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
-  }
-
-  .features-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-
-/* =========================================================
-   TABLET
-========================================================= */
-
-@media (max-width: 800px) {
-
-  .hero {
-    padding: 65px 20px;
-  }
-
-  .hero-content h1 {
-    font-size: 2.4rem;
-  }
-
-  .restaurants-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
-  }
-
-  .section-header h2 {
-    font-size: 1.5rem;
-  }
-}
-
-
-/* =========================================================
-   MOBILE
-========================================================= */
-
-@media (max-width: 600px) {
-
-  .container {
-    padding-left: 14px;
-    padding-right: 14px;
-  }
-
-  .hero {
-    padding: 50px 14px;
-  }
-
+@media (max-width: 768px) {
   .hero-content h1 {
     font-size: 2rem;
   }
-
-  .hero-content p {
-    font-size: 1rem;
-    margin-bottom: 24px;
-  }
-
-  .search-bar {
-    border-radius: 12px;
-  }
-
-  .search-bar input {
-    padding: 14px 15px;
-
-    font-size: 0.9rem;
-  }
-
-  .search-bar button {
-    padding: 0 17px;
-  }
-
-
-  /* Cuisine */
-
-  .cuisine-filter {
-    padding: 28px 0;
-  }
-
-  .cuisine-filter h2 {
-    font-size: 1.3rem;
-
-    margin-bottom: 18px;
-  }
-
-  .cuisine-buttons {
-    justify-content: flex-start;
-
-    flex-wrap: nowrap;
-
-    overflow-x: auto;
-
-    padding: 3px 14px 10px;
-
-    gap: 8px;
-
-    -webkit-overflow-scrolling: touch;
-
-    scrollbar-width: none;
-  }
-
-  .cuisine-buttons::-webkit-scrollbar {
-    display: none;
-  }
-
-  .cuisine-btn {
-    flex-shrink: 0;
-
-    padding: 8px 16px;
-
-    font-size: 0.82rem;
-  }
-
-
-  /* Restaurants */
-
-  .restaurants-section {
-    padding: 40px 0;
-  }
-
+  
   .section-header {
-    margin-bottom: 20px;
-  }
-
-  .section-header h2 {
-    font-size: 1.35rem;
-  }
-
-  .view-all {
-    font-size: 0.85rem;
-  }
-
-  .restaurants-grid {
-    grid-template-columns: 1fr;
-
-    gap: 16px;
-
-    width: 100%;
-  }
-
-
-  /* Features */
-
-  .features {
-    padding: 40px 0;
-  }
-
-  .features h2 {
-    font-size: 1.4rem;
-
-    margin-bottom: 25px;
-  }
-
-  .features-grid {
-    grid-template-columns: 1fr;
-
-    gap: 15px;
-  }
-
-  .feature-card {
-    padding: 24px 18px;
-  }
-}
-
-
-/* =========================================================
-   SMALL PHONE
-========================================================= */
-
-@media (max-width: 380px) {
-
-  .container {
-    padding-left: 12px;
-    padding-right: 12px;
-  }
-
-  .hero-content h1 {
-    font-size: 1.7rem;
-  }
-
-  .hero-content p {
-    font-size: 0.9rem;
-  }
-
-  .section-header h2 {
-    font-size: 1.2rem;
-  }
-
-  .view-all {
-    font-size: 0.78rem;
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
   }
 }
